@@ -18,19 +18,21 @@ struct WorkoutPage {
   seconds: number = 0
   timer: number = -1
 
-  build(): void {
-
-
-    // 根据设备类型渲染不同界面
-    if (this.deviceType === 'phone') {
-      this.phoneUI();
-    } else if (this.deviceType === 'wearable') {
-      this.wearableUI();
-    } else {
-      this.defaultUI();
+  build() {
+    // 根容器占满全屏，背景设为黑色（手表开发惯例）
+    Column() {
+      if (this.deviceType === 'phone') {
+        this.phoneUI();
+      } else if (this.deviceType === 'wearable') {
+        this.wearableUI();
+      } else {
+        this.defaultUI();
+      }
     }
+    .width('100%')
+    .height('100%')
+    .backgroundColor(this.deviceType === 'wearable' ? Color.Black : Color.White)
   }
-
   // 手机界面
   @Builder
   phoneUI() {
@@ -54,76 +56,73 @@ struct WorkoutPage {
   // 穿戴设备界面
   @Builder
   wearableUI(): void {
-    Column() {
+    // 使用全屏容器，确保内容在圆形表盘正中心
+    Stack() {
+      Column() {
+        // 状态标题：位置稍微靠上
+        Text("Running")
+          .fontSize(16)
+          .fontColor(Color.Gray)
+          .margin({ bottom: 5 })
 
-      Text("Running")
-        .fontSize(26)
-        .fontWeight(FontWeight.Bold)
-        .margin({ bottom: 10 })
+        // 核心数据：居中放大显示
+        Text(this.time)
+          .fontSize(38)
+          .fontWeight(FontWeight.Bold)
+          .margin({ bottom: 15 })
 
-      Text(this.time)
-        .fontSize(40)
+        // 数据矩阵：心率、步数、距离
+        Row() {
+          Column() {
+            Text("Heart").fontSize(10).fontColor(Color.Gray)
+            Text(this.heartRate.toString()).fontSize(18).fontWeight(FontWeight.Medium)
+          }
+
+          Column() {
+            Text("Steps").fontSize(10).fontColor(Color.Gray)
+            Text(this.steps.toString()).fontSize(18).fontWeight(FontWeight.Medium)
+          }
+
+          Column() {
+            Text("Dist").fontSize(10).fontColor(Color.Gray)
+            Text(this.distance.toFixed(2)).fontSize(18).fontWeight(FontWeight.Medium)
+          }
+        }
+        .width("100%")
+        .justifyContent(FlexAlign.SpaceEvenly)
         .margin({ bottom: 20 })
 
-      Row() {
-
-        Column() {
-          Text("Heart")
-            .fontSize(12)
-          Text(this.heartRate.toString())
-            .fontSize(22)
-        }
-
-        Column() {
-          Text("Steps")
-            .fontSize(12)
-          Text(this.steps.toString())
-            .fontSize(22)
-        }
-
-        Column() {
-          Text("Dist")
-            .fontSize(12)
-          Text(this.distance.toFixed(2) + " km")
-            .fontSize(22)
-        }
-
-      }
-      .width("90%")
-      .justifyContent(FlexAlign.SpaceAround)
-      .margin({ bottom: 30 })
-
-
-      Row() {
-
-        Button(this.running ? "Pause" : "Start")
-          .width(100)
-          .height(100)
-          .type(ButtonType.Circle)
-          .onClick(()=>{
-            this.toggleWorkout()
-          })
-
-        Button("Stop")
-          .width(100)
-          .height(100)
-          .type(ButtonType.Circle)
-          .backgroundColor('#ff4d4f')
-          .onClick(()=>{
-            router.pushUrl({
-              url:'pages/SummaryPage'
+        // 控制按钮：缩小尺寸以适应圆形底部
+        Row() {
+          Button(this.running ? "Pause" : "Start")
+            .width(65)
+            .height(65)
+            .type(ButtonType.Circle)
+            .fontSize(14)
+            .onClick(() => {
+              this.toggleWorkout()
             })
-          })
+
+          Button("Stop")
+            .width(65)
+            .height(65)
+            .type(ButtonType.Circle)
+            .fontSize(14)
+            .backgroundColor('#ff4d4f')
+            .onClick(() => {
+              router.pushUrl({ url: 'pages/SummaryPage' })
+            })
+        }
+        .justifyContent(FlexAlign.SpaceAround)
+        .width("80%") // 缩窄按钮行宽度，避免触及圆弧边缘
 
       }
-      .justifyContent(FlexAlign.SpaceAround)
-      .width("80%")
-
+      .width("100%")
+      .height("100%")
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
+      .padding(20) // 增加内边距防止贴边
     }
-    .width("100%")
-    .height("100%")
-    .justifyContent(FlexAlign.Center)
-    .alignItems(HorizontalAlign.Center)
   }
 
   // 默认界面（平板/TV等）
