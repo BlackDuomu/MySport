@@ -45,6 +45,40 @@
           }
         ],
       }
+    ],
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.ACTIVITY_MOTION",
+        "reason": "$string:motion_permission_reason",  // 权限用途说明
+        "usedScene": {                                // 使用场景配置
+          "abilities": ["EntryAbility"],              // 使用该权限的Ability
+          "when": "always"                             // 使用时机：inuse/always
+        }
+      },
+      {
+        "name": "ohos.permission.READ_HEALTH_DATA",
+        "reason": "$string:health_permission_reason",  // 权限用途说明
+        "usedScene": {                                // 使用场景配置
+          "abilities": ["EntryAbility"],              // 使用该权限的Ability
+          "when": "always"                             // 使用时机：inuse/always
+        }
+      },
+      {
+        "name": "ohos.permission.LOCATION",
+        "reason": "$string:location_permission_reason",  // 权限用途说明
+        "usedScene": {                                // 使用场景配置
+          "abilities": ["EntryAbility"],              // 使用该权限的Ability
+          "when": "always"                             // 使用时机：inuse/always
+        }
+      },
+      {
+        "name": "ohos.permission.APPROXIMATELY_LOCATION",
+        "reason": "$string:location_permission_reason",  // 权限用途说明
+        "usedScene": {                                // 使用场景配置
+          "abilities": ["EntryAbility"],              // 使用该权限的Ability
+          "when": "always"                             // 使用时机：inuse/always
+        }
+      }
     ]
   }
 }

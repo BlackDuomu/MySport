@@ -11,6 +11,20 @@
     {
       "name": "EntryAbility_label",
       "value": "label"
+    },
+    {
+      "name": "motion_permission_reason",
+      "value": "需要获取运动状态以实现健康追踪功能"
+    },
+    {
+      "name": "health_permission_reason",
+      "value": "需要获取心率数据以实现健康监测功能"
+    },
+    {
+      "name": "location_permission_reason",
+      "value": "需要获取位置信息以实现运动轨迹记录"
     }
+
+
   ]
 }

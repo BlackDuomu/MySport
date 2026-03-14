@@ -4,7 +4,12 @@ import { window } from '@kit.ArkUI';
 // import { AppStorageV2 } from '@kit.ArkUI';
 import deviceInfo from '@ohos.deviceInfo';
 
+import { PermissionManager } from '../utils/PermissionManager';
+import common from '@ohos.app.ability.common';
+
 const DOMAIN = 0x0000;
+
+
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
@@ -25,7 +30,7 @@ export default class EntryAbility extends UIAbility {
   onWindowStageCreate(windowStage: window.WindowStage): void {
     // Main window is created, set main page for this ability
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
-
+    initAppPermissions(this.context);
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
@@ -33,6 +38,7 @@ export default class EntryAbility extends UIAbility {
       }
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
     });
+
   }
 
   onWindowStageDestroy(): void {
@@ -48,5 +54,16 @@ export default class EntryAbility extends UIAbility {
   onBackground(): void {
     // Ability has back to background
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
+  }
+}
+
+async function initAppPermissions(context: common.UIAbilityContext) {
+  const granted = await PermissionManager.requestPermissions(context);
+  if (granted) {
+    // 权限成功，启动你的 HeartService 或 LocationService
+    console.info("服务初始化中...");
+  } else {
+    // 提示用户权限未开，建议引导去设置页
+    console.error("缺少必要权限，功能受限");
   }
 }
