@@ -1,6 +1,15 @@
 // import { AppStorageV2 } from '@kit.ArkUI';
 // import deviceInfo from '@ohos.deviceInfo';
 import router from '@ohos.router'
+import { WorkoutManager } from '../manager/WorkoutManager';
+
+interface GeneratedObjectLiteralInterface_1 {
+  time: number;
+  steps: number;
+  heartRate: number;
+  distance: number;
+  calories: number;
+}
 
 @Entry
 @Component
@@ -9,14 +18,21 @@ struct WorkoutPage {
   @State message: string = 'Hello World';
   @State deviceType: string = AppStorage.get('deviceType') as string;
   @State time: string = "00:00:00"
-  @State heartRate: number = 0
-  @State steps: number = 0
-  @State distance: number = 0
 
   @State running: boolean = false
-
-  seconds: number = 0
+  private manager = WorkoutManager.getInstance();
   timer: number = -1
+
+  aboutToAppear(): void {
+    this.time = this.formatTime(this.manager.workoutData.time)
+  }
+
+  aboutToDisappear(): void {
+    if (this.timer !== -1) {
+      clearInterval(this.timer)
+      this.timer = -1
+    }
+  }
 
   build() {
     // 根容器占满全屏，背景设为黑色（手表开发惯例）
@@ -75,17 +91,17 @@ struct WorkoutPage {
         Row() {
           Column() {
             Text("Heart").fontSize(10).fontColor(Color.Gray)
-            Text(this.heartRate.toString()).fontSize(18).fontWeight(FontWeight.Medium)
+            Text(this.manager.workoutData.heartRate.toString()).fontSize(18).fontWeight(FontWeight.Medium)
           }
 
           Column() {
             Text("Steps").fontSize(10).fontColor(Color.Gray)
-            Text(this.steps.toString()).fontSize(18).fontWeight(FontWeight.Medium)
+            Text(this.manager.workoutData.steps.toString()).fontSize(18).fontWeight(FontWeight.Medium)
           }
 
           Column() {
             Text("Dist").fontSize(10).fontColor(Color.Gray)
-            Text(this.distance.toFixed(2)).fontSize(18).fontWeight(FontWeight.Medium)
+            Text(this.manager.workoutData.distance.toFixed(2)).fontSize(18).fontWeight(FontWeight.Medium)
           }
         }
         .width("100%")
@@ -110,7 +126,7 @@ struct WorkoutPage {
             .fontSize(14)
             .backgroundColor('#ff4d4f')
             .onClick(() => {
-              router.pushUrl({ url: 'pages/SummaryPage' })
+              this.stopWorkoutAndGoSummary()
             })
         }
         .justifyContent(FlexAlign.SpaceAround)
@@ -151,30 +167,54 @@ struct WorkoutPage {
 
     if(this.running){
 
-      clearInterval(this.timer)
+      if (this.timer !== -1) {
+        clearInterval(this.timer)
+        this.timer = -1
+      }
       this.running = false
-
+      this.manager.stop();
     }else{
 
       this.running = true
+      this.time = this.formatTime(this.manager.workoutData.time)
 
       this.timer = setInterval(()=>{
-
-        this.seconds++
-
-        let h = Math.floor(this.seconds/3600)
-        let m = Math.floor((this.seconds%3600)/60)
-        let s = this.seconds%60
-
-        this.time =
-          String(h).padStart(2,'0') + ":" +
-          String(m).padStart(2,'0') + ":" +
-          String(s).padStart(2,'0')
-
+        // Re-render from manager time to keep WorkoutPage and SummaryPage consistent.
+        this.time = this.formatTime(this.manager.workoutData.time)
       },1000)
+      this.manager.start();
 
     }
 
+  }
+
+  private stopWorkoutAndGoSummary(): void {
+    if (this.running) {
+      this.toggleWorkout()
+    }
+    this.time = this.formatTime(this.manager.workoutData.time)
+
+    const snapshot: GeneratedObjectLiteralInterface_1 = {
+      time: this.manager.workoutData.time,
+      steps: this.manager.workoutData.steps,
+      heartRate: this.manager.workoutData.heartRate,
+      distance: this.manager.workoutData.distance,
+      calories: this.manager.workoutData.calories
+    }
+
+    router.pushUrl({
+      url: 'pages/SummaryPage',
+      params: {
+        workoutData: JSON.stringify(snapshot)
+      }
+    })
+  }
+
+  private formatTime(seconds: number): string {
+    const h = Math.floor(seconds / 3600)
+    const m = Math.floor((seconds % 3600) / 60)
+    const s = seconds % 60
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
   }
 
 }

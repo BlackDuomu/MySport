@@ -1,16 +1,32 @@
 import router from '@ohos.router'
+import { WorkoutData } from '../model/WorkoutData';
 
 @Entry
 @Component
 struct SummaryPage {
   @State message: string = 'Hello World';
-  // 确保设备类型获取逻辑正确，此处保留你的 AppStorage 获取方式
   @State deviceType: string = AppStorage.get('deviceType') as string;
 
-  @State time: string = "00:25:30"
-  @State steps: number = 3500
-  @State distance: number = 2.8
-  @State calories: number = 120
+  @State workoutData: WorkoutData = new WorkoutData();
+
+  aboutToAppear() {
+    const params = (router.getParams() as Record<string, Object>) || {};
+    const workoutDataStr = params['workoutData'] as string;
+    if (!workoutDataStr) {
+      return
+    }
+
+    try {
+      const parsedData = JSON.parse(workoutDataStr) as Partial<WorkoutData>;
+      this.workoutData.time = Number(parsedData.time ?? 0);
+      this.workoutData.steps = Number(parsedData.steps ?? 0);
+      this.workoutData.heartRate = Number(parsedData.heartRate ?? 0);
+      this.workoutData.distance = Number(parsedData.distance ?? 0);
+      this.workoutData.calories = Number(parsedData.calories ?? 0);
+    } catch (_error) {
+      this.workoutData.reset()
+    }
+  }
 
   build() {
     // 根容器占满全屏，背景设为黑色（手表开发惯例）
@@ -42,10 +58,10 @@ struct SummaryPage {
             .margin({ top: 35, bottom: 20 }) // 顶部预留安全区
 
           Column() {
-            this.dataRow("Time", this.time)
-            this.dataRow("Steps", this.steps.toString())
-            this.dataRow("Distance", this.distance.toFixed(2) + " km")
-            this.dataRow("Calories", this.calories + " kcal")
+            this.dataRow("Time", this.formatTime(this.workoutData.time))
+            this.dataRow("Steps", this.workoutData.steps.toString())
+            this.dataRow("Distance", this.workoutData.distance.toFixed(2) + " km")
+            this.dataRow("Calories", this.workoutData.calories + " kcal")
           }
           .width("88%") // 宽度适中，避免两侧文字贴边
           .margin({ bottom: 20 })
@@ -78,7 +94,6 @@ struct SummaryPage {
         .fontSize(14)
         .fontColor('#CCCCCC')
 
-      // 使用 Blank 自动填充中间空间，让文字分布在两头
       Blank()
 
       Text(value)
@@ -88,6 +103,14 @@ struct SummaryPage {
     }
     .width("100%")
     .margin({ bottom: 12 })
+  }
+
+  // 时间格式化方法
+  private formatTime(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   }
 
   // --- 手机界面 ---
