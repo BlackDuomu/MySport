@@ -4,8 +4,9 @@ import { SensorService } from '../services/SensorService';
 import { HeartService } from '../services/HeartService';
 import { LocationService } from '../services/LocationService';
 import { WorkoutSample } from '../model/WorkoutSample';
-import { WorkoutSession } from '../model/WorkoutSession';
+import { WorkoutSession, WorkoutSessionListItem } from '../model/WorkoutSession';
 import { WorkoutRecordRepository } from '../services/WorkoutRecordRepository';
+import { SyncResult, WorkoutSyncService } from '../services/WorkoutSyncService';
 
 export class WorkoutManager {
   private static instance: WorkoutManager;
@@ -18,6 +19,7 @@ export class WorkoutManager {
   private readonly heartService = new HeartService();
   private readonly locationService = new LocationService();
   private readonly repository = WorkoutRecordRepository.getInstance();
+  private readonly syncService = new WorkoutSyncService();
 
   private currentSessionId: string = '';
   private sessionStartTimestamp: number = 0;
@@ -95,6 +97,36 @@ export class WorkoutManager {
 
   public getLastSavedSessionId(): string {
     return this.lastSavedSessionId;
+  }
+
+  public async listSessions(limit: number = 50): Promise<WorkoutSessionListItem[]> {
+    return this.repository.listSessionSummaries(limit);
+  }
+
+  public async exportSession(sessionId: string): Promise<string> {
+    return this.repository.exportSessionToFile(sessionId);
+  }
+
+  public async resendSession(sessionId: string, endpoint: string): Promise<SyncResult> {
+    const trimmedEndpoint = endpoint.trim();
+    if (!trimmedEndpoint) {
+      return {
+        success: false,
+        statusCode: -1,
+        message: 'endpoint is empty'
+      };
+    }
+
+    const session = await this.repository.getSessionById(sessionId);
+    if (!session) {
+      return {
+        success: false,
+        statusCode: 404,
+        message: `session not found: ${sessionId}`
+      };
+    }
+
+    return this.syncService.uploadSession(trimmedEndpoint, session);
   }
 
   private initializeNewSession(): void {

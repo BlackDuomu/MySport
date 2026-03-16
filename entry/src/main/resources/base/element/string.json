@@ -23,6 +23,10 @@
     {
       "name": "location_permission_reason",
       "value": "需要获取位置信息以实现运动轨迹记录"
+    },
+    {
+      "name": "internet_permission_reason",
+      "value": "需要联网将运动记录上传到手机或电脑"
     }
 
 

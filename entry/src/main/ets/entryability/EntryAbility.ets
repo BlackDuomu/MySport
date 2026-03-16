@@ -22,6 +22,7 @@ export default class EntryAbility extends UIAbility {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
 
     AppStorage.setOrCreate('deviceType', deviceInfo.deviceType);
+    AppStorage.setOrCreate('filesDir', this.context.filesDir);
     WorkoutRecordRepository.getInstance().init(this.context).catch((err: Error) => {
       hilog.error(DOMAIN, 'testTag', 'RDB init failed: %{public}s', err.message);
     });

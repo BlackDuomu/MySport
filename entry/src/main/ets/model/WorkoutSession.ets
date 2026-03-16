@@ -17,3 +17,15 @@ export interface WorkoutSession {
   summary: WorkoutSummary;
 }
 
+export interface WorkoutSessionListItem {
+  sessionId: string;
+  deviceType: string;
+  startTimestamp: number;
+  endTimestamp: number;
+  time: number;
+  steps: number;
+  heartRate: number;
+  distance: number;
+  calories: number;
+}
+

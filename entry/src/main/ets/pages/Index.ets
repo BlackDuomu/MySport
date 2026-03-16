@@ -67,7 +67,7 @@ struct Index {
           .width('80%')
           .height(45)
           .onClick(() => {
-            router.pushUrl({ url: 'pages/SummaryPage' })
+            router.pushUrl({ url: 'pages/HistoryPage' })
           })
       }
       .width("100%") // 容器占满全屏
