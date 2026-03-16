@@ -6,7 +6,6 @@ import { WorkoutSessionListItem } from '../model/WorkoutSession';
 @Component
 struct HistoryPage {
   @State deviceType: string = AppStorage.get('deviceType') as string;
-  @State endpoint: string = (AppStorage.get('uploadEndpoint') as string) || 'http://127.0.0.1:3000/upload';
   @State sessions: WorkoutSessionListItem[] = [];
   @State statusMessage: string = '';
 
@@ -18,11 +17,7 @@ struct HistoryPage {
 
   build() {
     Column() {
-      if (this.deviceType === 'wearable') {
-        this.wearableUI();
-      } else {
-        this.defaultUI();
-      }
+      this.mainUI();
     }
     .width('100%')
     .height('100%')
@@ -30,21 +25,13 @@ struct HistoryPage {
   }
 
   @Builder
-  wearableUI(): void {
+  mainUI(): void {
     Column() {
       Text('History')
         .fontSize(22)
         .fontWeight(FontWeight.Bold)
-        .fontColor(Color.White)
+        .fontColor(this.deviceType === 'wearable' ? Color.White : Color.Black)
         .margin({ top: 18, bottom: 10 })
-
-      TextInput({ text: this.endpoint, placeholder: 'http://ip:3000/upload' })
-        .width('90%')
-        .height(38)
-        .fontSize(12)
-        .onChange((value: string) => {
-          this.endpoint = value;
-        })
 
       Row() {
         Button('Refresh')
@@ -53,21 +40,29 @@ struct HistoryPage {
             await this.refreshSessions();
           })
 
+        if (this.deviceType === 'phone') {
+          Button('Pull From Watch')
+            .fontSize(12)
+            .onClick(async () => {
+              await this.pullFromWatch();
+            })
+        }
+
         Button('Back')
           .fontSize(12)
           .onClick(() => {
             router.replaceUrl({ url: 'pages/Index' });
           })
       }
-      .width('90%')
+      .width('92%')
       .justifyContent(FlexAlign.SpaceBetween)
       .margin({ top: 8, bottom: 8 })
 
       if (this.statusMessage) {
         Text(this.statusMessage)
           .fontSize(10)
-          .fontColor('#BFBFBF')
-          .width('90%')
+          .fontColor(this.deviceType === 'wearable' ? '#BFBFBF' : '#666666')
+          .width('92%')
           .maxLines(2)
           .margin({ bottom: 8 })
       }
@@ -97,11 +92,6 @@ struct HistoryPage {
   }
 
   @Builder
-  defaultUI(): void {
-    this.wearableUI();
-  }
-
-  @Builder
   private sessionCard(item: WorkoutSessionListItem): void {
     Column() {
       Text(`ID: ${item.sessionId}`)
@@ -115,11 +105,13 @@ struct HistoryPage {
         .margin({ top: 4, bottom: 8 })
 
       Row() {
-        Button('Resend')
-          .fontSize(11)
-          .onClick(async () => {
-            await this.resend(item.sessionId);
-          })
+        if (this.deviceType === 'wearable') {
+          Button('Sync To Phone')
+            .fontSize(11)
+            .onClick(async () => {
+              await this.syncToPhone(item.sessionId);
+            })
+        }
 
         Button('Export')
           .fontSize(11)
@@ -146,14 +138,23 @@ struct HistoryPage {
     }
   }
 
-  private async resend(sessionId: string): Promise<void> {
-    AppStorage.setOrCreate('uploadEndpoint', this.endpoint);
-    const result = await this.manager.resendSession(sessionId, this.endpoint);
+  private async pullFromWatch(): Promise<void> {
+    try {
+      const count = await this.manager.pullSessionsFromWatch();
+      this.statusMessage = `Pulled ${count} sessions from watch`;
+      await this.refreshSessions();
+    } catch (err) {
+      this.statusMessage = `Pull failed: ${JSON.stringify(err)}`;
+    }
+  }
+
+  private async syncToPhone(sessionId: string): Promise<void> {
+    const result = await this.manager.relaySessionToPhone(sessionId);
     if (result.success) {
-      this.statusMessage = `Resend ok (${result.statusCode}): ${sessionId}`;
+      this.statusMessage = `Synced: ${sessionId}`;
       return;
     }
-    this.statusMessage = `Resend failed: ${result.message}`;
+    this.statusMessage = `Sync failed: ${result.message}`;
   }
 
   private async export(sessionId: string): Promise<void> {
@@ -172,4 +173,3 @@ struct HistoryPage {
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
   }
 }
-

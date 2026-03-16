@@ -7,6 +7,7 @@ import deviceInfo from '@ohos.deviceInfo';
 import { PermissionManager } from '../utils/PermissionManager';
 import common from '@ohos.app.ability.common';
 import { WorkoutRecordRepository } from '../services/WorkoutRecordRepository';
+import { WorkoutSyncService } from '../services/WorkoutSyncService';
 
 const DOMAIN = 0x0000;
 
@@ -26,6 +27,9 @@ export default class EntryAbility extends UIAbility {
     WorkoutRecordRepository.getInstance().init(this.context).catch((err: Error) => {
       hilog.error(DOMAIN, 'testTag', 'RDB init failed: %{public}s', err.message);
     });
+    WorkoutSyncService.getInstance().init(this.context).catch((err: Error) => {
+      hilog.error(DOMAIN, 'testTag', 'Sync init failed: %{public}s', err.message);
+    });
   }
 
   onDestroy(): void {
@@ -36,13 +40,28 @@ export default class EntryAbility extends UIAbility {
     // Main window is created, set main page for this ability
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
     initAppPermissions(this.context);
-    windowStage.loadContent('pages/Index', (err) => {
-      if (err.code) {
-        hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
-        return;
-      }
-      hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
-    });
+
+
+    if (deviceInfo.deviceType === 'wearable') {
+      windowStage.loadContent('pages/Index', (err) => {
+        if (err.code) {
+          hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
+          return;
+        }
+        hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
+      });
+    } else {
+      windowStage.loadContent('pages/HistoryPage', (err) => {
+        if (err.code) {
+          hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
+          return;
+        }
+        hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
+      });
+
+   
+  }
+
 
   }
 

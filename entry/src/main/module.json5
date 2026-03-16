@@ -80,8 +80,8 @@
         }
       },
       {
-        "name": "ohos.permission.INTERNET",
-        "reason": "$string:internet_permission_reason",
+        "name": "ohos.permission.DISTRIBUTED_DATASYNC",
+        "reason": "$string:distributed_sync_permission_reason",
         "usedScene": {
           "abilities": ["EntryAbility"],
           "when": "always"

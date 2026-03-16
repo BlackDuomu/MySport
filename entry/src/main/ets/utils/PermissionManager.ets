@@ -8,7 +8,8 @@ export class PermissionManager {
     'ohos.permission.ACTIVITY_MOTION' as Permissions,
     'ohos.permission.READ_HEALTH_DATA' as Permissions,
     'ohos.permission.LOCATION' as Permissions,
-    'ohos.permission.APPROXIMATELY_LOCATION' as Permissions
+    'ohos.permission.APPROXIMATELY_LOCATION' as Permissions,
+    'ohos.permission.DISTRIBUTED_DATASYNC' as Permissions
   ];
 
   // 静态方法，不再使用 this

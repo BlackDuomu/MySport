@@ -19,7 +19,7 @@ export class WorkoutManager {
   private readonly heartService = new HeartService();
   private readonly locationService = new LocationService();
   private readonly repository = WorkoutRecordRepository.getInstance();
-  private readonly syncService = new WorkoutSyncService();
+  private readonly syncService = WorkoutSyncService.getInstance();
 
   private currentSessionId: string = '';
   private sessionStartTimestamp: number = 0;
@@ -107,16 +107,7 @@ export class WorkoutManager {
     return this.repository.exportSessionToFile(sessionId);
   }
 
-  public async resendSession(sessionId: string, endpoint: string): Promise<SyncResult> {
-    const trimmedEndpoint = endpoint.trim();
-    if (!trimmedEndpoint) {
-      return {
-        success: false,
-        statusCode: -1,
-        message: 'endpoint is empty'
-      };
-    }
-
+  public async relaySessionToPhone(sessionId: string): Promise<SyncResult> {
     const session = await this.repository.getSessionById(sessionId);
     if (!session) {
       return {
@@ -126,7 +117,20 @@ export class WorkoutManager {
       };
     }
 
-    return this.syncService.uploadSession(trimmedEndpoint, session);
+    return this.syncService.publishSessionToPhone(session);
+  }
+
+  public async pullSessionsFromWatch(): Promise<number> {
+    const sessions = await this.syncService.pullSessionsFromWatch();
+    for (const session of sessions) {
+      await this.repository.saveSession(session);
+    }
+    return sessions.length;
+  }
+
+  // Keep backward compatibility for existing callers.
+  public async resendSession(sessionId: string, _endpoint: string): Promise<SyncResult> {
+    return this.relaySessionToPhone(sessionId);
   }
 
   private initializeNewSession(): void {
