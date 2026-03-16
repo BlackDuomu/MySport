@@ -1,6 +1,12 @@
 import router from '@ohos.router'
 import { WorkoutData } from '../model/WorkoutData';
 
+interface SummaryPageParams {
+  workoutData?: string;
+  sessionId?: string;
+  savedSessionId?: string;
+}
+
 @Entry
 @Component
 struct SummaryPage {
@@ -8,10 +14,15 @@ struct SummaryPage {
   @State deviceType: string = AppStorage.get('deviceType') as string;
 
   @State workoutData: WorkoutData = new WorkoutData();
+  @State sessionId: string = '';
+  @State savedSessionId: string = '';
 
   aboutToAppear() {
-    const params = (router.getParams() as Record<string, Object>) || {};
-    const workoutDataStr = params['workoutData'] as string;
+    const params = (router.getParams() as SummaryPageParams) || {};
+    const workoutDataStr = params.workoutData;
+    this.sessionId = params.sessionId ?? '';
+    this.savedSessionId = params.savedSessionId ?? '';
+
     if (!workoutDataStr) {
       return
     }
@@ -62,9 +73,18 @@ struct SummaryPage {
             this.dataRow("Steps", this.workoutData.steps.toString())
             this.dataRow("Distance", this.workoutData.distance.toFixed(2) + " km")
             this.dataRow("Calories", this.workoutData.calories + " kcal")
+            this.dataRow("Session", this.sessionId || "-")
           }
           .width("88%") // 宽度适中，避免两侧文字贴边
           .margin({ bottom: 20 })
+
+          if (this.savedSessionId) {
+            Text('Saved in RDB: ' + this.savedSessionId)
+              .fontSize(10)
+              .fontColor('#BFBFBF')
+              .width('88%')
+              .margin({ bottom: 16 })
+          }
 
           Button("Back Home")
             .width('75%')

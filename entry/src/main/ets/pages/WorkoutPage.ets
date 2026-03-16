@@ -11,6 +11,12 @@ interface GeneratedObjectLiteralInterface_1 {
   calories: number;
 }
 
+interface SummaryNavigationParams {
+  workoutData: string;
+  sessionId: string;
+  savedSessionId: string;
+}
+
 @Entry
 @Component
 struct WorkoutPage {
@@ -164,34 +170,33 @@ struct WorkoutPage {
   }
 
   toggleWorkout(): void {
-
-    if(this.running){
-
+    if (this.running) {
       if (this.timer !== -1) {
         clearInterval(this.timer)
         this.timer = -1
       }
       this.running = false
-      this.manager.stop();
-    }else{
-
+      this.manager.pause();
+    } else {
       this.running = true
       this.time = this.formatTime(this.manager.workoutData.time)
 
-      this.timer = setInterval(()=>{
+      this.timer = setInterval(() => {
         // Re-render from manager time to keep WorkoutPage and SummaryPage consistent.
         this.time = this.formatTime(this.manager.workoutData.time)
-      },1000)
+      }, 1000)
       this.manager.start();
-
     }
-
   }
 
-  private stopWorkoutAndGoSummary(): void {
-    if (this.running) {
-      this.toggleWorkout()
+  private async stopWorkoutAndGoSummary(): Promise<void> {
+    if (this.timer !== -1) {
+      clearInterval(this.timer)
+      this.timer = -1
     }
+    this.running = false
+
+    const session = await this.manager.finish();
     this.time = this.formatTime(this.manager.workoutData.time)
 
     const snapshot: GeneratedObjectLiteralInterface_1 = {
@@ -202,11 +207,15 @@ struct WorkoutPage {
       calories: this.manager.workoutData.calories
     }
 
+    const params: SummaryNavigationParams = {
+      workoutData: JSON.stringify(snapshot),
+      sessionId: session?.sessionId ?? '',
+      savedSessionId: this.manager.getLastSavedSessionId()
+    }
+
     router.pushUrl({
       url: 'pages/SummaryPage',
-      params: {
-        workoutData: JSON.stringify(snapshot)
-      }
+      params
     })
   }
 

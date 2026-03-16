@@ -6,6 +6,7 @@ import deviceInfo from '@ohos.deviceInfo';
 
 import { PermissionManager } from '../utils/PermissionManager';
 import common from '@ohos.app.ability.common';
+import { WorkoutRecordRepository } from '../services/WorkoutRecordRepository';
 
 const DOMAIN = 0x0000;
 
@@ -21,6 +22,9 @@ export default class EntryAbility extends UIAbility {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
 
     AppStorage.setOrCreate('deviceType', deviceInfo.deviceType);
+    WorkoutRecordRepository.getInstance().init(this.context).catch((err: Error) => {
+      hilog.error(DOMAIN, 'testTag', 'RDB init failed: %{public}s', err.message);
+    });
   }
 
   onDestroy(): void {
