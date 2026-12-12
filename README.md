@@ -14,8 +14,8 @@ HarmonyOS, ArkTS, and DevEco Studio.
 
 ## Outcome and contribution
 
-Hanyao Zhang led the Keystone team and built the wearable collection app and data organization flow. For the model and cross-modal research pipeline, see [Posture Recognition](https://github.com/BlackDuomu/Posture-Recognition).
+I led a five-person team and organized data collection with more than 50 volunteers. I built the watch app and aligned wrist motion recordings with video clips of the same tennis swings. For the model and cross-modal research pipeline, see [Posture Recognition](https://github.com/BlackDuomu/Posture-Recognition).
 
 ## Portfolio
 
-[Project case study](https://blackduomu.github.io/portfolio/projects/mysport/)
+[Project case study](https://blackduomu.com/projects/mysport/)
